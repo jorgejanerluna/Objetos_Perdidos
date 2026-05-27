@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Objetos perdidos del colegio</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text: #111111;
+      --muted: #5f5f5f;
+      --line: #dedede;
+      --soft: #f6f6f6;
+      --focus: #111111;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px clamp(16px, 4vw, 48px);
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      margin: 0;
+      font-size: clamp(1.1rem, 3vw, 1.45rem);
+      line-height: 1.2;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .session {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .button {
+      min-height: 42px;
+      border: 1px solid var(--text);
+      border-radius: 6px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 14px;
+      font-weight: 700;
+    }
+
+    .button.secondary {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .button.danger {
+      border-color: var(--text);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    main {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      padding: 28px clamp(16px, 4vw, 48px) 48px;
+    }
+
+    .panel {
+      padding: 24px 0 36px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.35rem, 4vw, 2rem);
+      line-height: 1.2;
+    }
+
+    .hint {
+      margin: 0 0 22px;
+      color: var(--muted);
+    }
+
+    .publish-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 420px);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .form-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .auth-box {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+      max-width: 760px;
+    }
+
+    label,
+    .group-title {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: 700;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+      padding: 10px 12px;
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .radio-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 12px;
+      background: var(--soft);
+    }
+
+    .clothing-questions {
+      display: none;
+      gap: 16px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--soft);
+    }
+
+    .clothing-questions.visible {
+      display: grid;
+    }
+
+    .image-box {
+      display: grid;
+      gap: 12px;
+    }
+
+    .preview {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border: 1px dashed var(--muted);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--soft);
+      color: var(--muted);
+      text-align: center;
+      padding: 16px;
+    }
+
+    .preview img,
+    .item-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .status {
+      min-height: 24px;
+      margin: 12px 0 0;
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+    }
+
+    .item-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .item-image {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--soft);
+    }
+
+    .item-body {
+      padding: 10px;
+    }
+
+    .item-body h3 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+    }
+
+    .item-body p {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 0.85rem;
+      background: var(--soft);
+    }
+
+    .card-actions {
+      margin-top: 10px;
+    }
+
+    .card-actions .button {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+    }
+
+    .empty {
+      padding: 18px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      background: var(--soft);
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .nav-actions,
+      .nav-actions .button {
+        width: 100%;
+      }
+
+      .auth-box {
+        grid-template-columns: 1fr;
+      }
+
+      .publish-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .image-box {
+        order: -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand">Objetos perdidos</h1>
+    <nav class="nav-actions" aria-label="Navegación principal">
+      <span id="sessionInfo" class="session">Sin sesión</span>
+      <button class="button secondary" type="button" data-view="search">Buscar</button>
+      <button class="button secondary" type="button" data-view="publish">Encontrar</button>
+      <button id="logoutButton" class="button secondary hidden" type="button">Salir</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="loginPanel" class="panel" aria-labelledby="loginTitle">
+      <h2 id="loginTitle">Inicio de sesión</h2>
+      <p class="hint">Escribe tu nombre para poder subir objetos y borrar los que hayas mandado.</p>
+
+      <form id="loginForm" class="auth-box">
+        <div>
+          <label for="username">Nombre</label>
+          <input id="username" type="text" autocomplete="username" required placeholder="Ejemplo: Jorge 6D">
+        </div>
+        <button class="button" type="submit">Entrar</button>
+      </form>
+      <p id="loginStatus" class="status" role="status"></p>
+    </section>
+
+    <section id="publishPanel" class="panel hidden" aria-labelledby="publishTitle">
+      <h2 id="publishTitle">Encontrar un objeto</h2>
+      <p class="hint">Añade una foto y responde las preguntas para que otras personas puedan encontrar coincidencias.</p>
+
+      <form id="lostForm" class="publish-grid">
+        <div class="form-stack">
+          <div>
+            <label for="description">Descripción</label>
+            <textarea id="description" required placeholder="Ejemplo: sudadera negra encontrada en el patio."></textarea>
+          </div>
+
+          <div>
+            <p class="group-title">¿Qué objeto es?</p>
+            <div class="radio-row">
+              <label class="radio-card">
+                <input type="radio" name="category" value="ropa" required>
+                Ropa
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="category" value="otros">
+                Otros
+              </label>
+            </div>
+          </div>
+
+          <div id="clothingQuestions" class="clothing-questions" aria-live="polite">
+            <div>
+              <label for="size">¿Qué talla es?</label>
+              <select id="size">
+                <option value="">Elige una talla</option>
+                <option value="2 años">2 años</option>
+                <option value="3 años">3 años</option>
+                <option value="4 años">4 años</option>
+                <option value="5 años">5 años</option>
+                <option value="6 años">6 años</option>
+                <option value="7 años">7 años</option>
+                <option value="8 años">8 años</option>
+                <option value="9 años">9 años</option>
+                <option value="10 años">10 años</option>
+                <option value="11 años">11 años</option>
+                <option value="12 años">12 años</option>
+                <option value="13 años">13 años</option>
+                <option value="14 años">14 años</option>
+                <option value="15 años">15 años</option>
+                <option value="16 años">16 años</option>
+                <option value="XS adulto">XS adulto</option>
+                <option value="S adulto">S adulto</option>
+                <option value="M adulto">M adulto</option>
+                <option value="L adulto">L adulto</option>
+                <option value="XL adulto">XL adulto</option>
+                <option value="No se sabe">No se sabe</option>
+              </select>
+            </div>
+
+            <div>
+              <p class="group-title">¿Tiene dibujo?</p>
+              <div class="radio-row">
+                <label class="radio-card">
+                  <input type="radio" name="drawing" value="sí">
+                  Sí
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="drawing" value="no">
+                  No
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <p class="group-title">¿Tiene bolsillos?</p>
+              <div class="radio-row">
+                <label class="radio-card">
+                  <input type="radio" name="pockets" value="sí">
+                  Sí
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="pockets" value="no">
+                  No
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <button class="button" type="submit">Mandar</button>
+          <p id="formStatus" class="status" role="status"></p>
+        </div>
+
+        <div class="image-box">
+          <label for="photo">Foto del objeto</label>
+          <div id="preview" class="preview">La foto aparecerá aquí</div>
+          <input id="photo" type="file" accept="image/*" required>
+        </div>
+      </form>
+    </section>
+
+    <section id="searchPanel" class="panel" aria-labelledby="searchTitle">
+      <h2 id="searchTitle">Buscar</h2>
+      <p class="hint">Elige ropa u otros para filtrar. Si no eliges nada, verás todos los objetos subidos.</p>
+
+      <form id="searchForm" class="form-stack">
+        <div>
+          <p class="group-title">¿Qué objeto buscas?</p>
+          <div class="radio-row">
+            <label class="radio-card">
+                <input type="radio" name="searchCategory" value="ropa">
+                Ropa
+              </label>
+            <label class="radio-card">
+              <input type="radio" name="searchCategory" value="otros">
+              Otros
+            </label>
+          </div>
+        </div>
+
+        <div id="searchClothingQuestions" class="clothing-questions">
+          <div>
+            <label for="searchSize">¿Qué talla es?</label>
+            <select id="searchSize">
+              <option value="">Cualquiera</option>
+              <option value="2 años">2 años</option>
+              <option value="3 años">3 años</option>
+              <option value="4 años">4 años</option>
+              <option value="5 años">5 años</option>
+              <option value="6 años">6 años</option>
+              <option value="7 años">7 años</option>
+              <option value="8 años">8 años</option>
+              <option value="9 años">9 años</option>
+              <option value="10 años">10 años</option>
+              <option value="11 años">11 años</option>
+              <option value="12 años">12 años</option>
+              <option value="13 años">13 años</option>
+              <option value="14 años">14 años</option>
+              <option value="15 años">15 años</option>
+              <option value="16 años">16 años</option>
+              <option value="XS adulto">XS adulto</option>
+              <option value="S adulto">S adulto</option>
+              <option value="M adulto">M adulto</option>
+              <option value="L adulto">L adulto</option>
+              <option value="XL adulto">XL adulto</option>
+              <option value="No se sabe">No se sabe</option>
+            </select>
+          </div>
+
+          <div>
+            <p class="group-title">¿Tiene dibujo?</p>
+            <div class="radio-row">
+              <label class="radio-card">
+                <input type="radio" name="searchDrawing" value="sí">
+                Sí
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="searchDrawing" value="no">
+                No
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <p class="group-title">¿Tiene bolsillos?</p>
+            <div class="radio-row">
+              <label class="radio-card">
+                <input type="radio" name="searchPockets" value="sí">
+                Sí
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="searchPockets" value="no">
+                No
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button class="button" type="submit">Buscar coincidencias</button>
+        <button class="button secondary" type="button" id="clearSearchButton">Ver todo</button>
+      </form>
+
+      <div class="panel">
+        <h2>Objetos</h2>
+        <div id="searchResults" class="cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const storageKey = 'objetos-perdidos-colegio';
+    const sessionKey = 'objetos-perdidos-usuario';
+    const resetKey = 'objetos-perdidos-limpieza-sin-password';
+    const loginForm = document.querySelector('#loginForm');
+    const loginPanel = document.querySelector('#loginPanel');
+    const publishPanel = document.querySelector('#publishPanel');
+    const loginStatus = document.querySelector('#loginStatus');
+    const sessionInfo = document.querySelector('#sessionInfo');
+    const logoutButton = document.querySelector('#logoutButton');
+    const lostForm = document.querySelector('#lostForm');
+    const searchForm = document.querySelector('#searchForm');
+    const clearSearchButton = document.querySelector('#clearSearchButton');
+    const photoInput = document.querySelector('#photo');
+    const preview = document.querySelector('#preview');
+    const formStatus = document.querySelector('#formStatus');
+    const searchResults = document.querySelector('#searchResults');
+    const clothingQuestions = document.querySelector('#clothingQuestions');
+    const searchClothingQuestions = document.querySelector('#searchClothingQuestions');
+    const panels = {
+      publish: document.querySelector('#publishPanel'),
+      search: document.querySelector('#searchPanel')
+    };
+
+    let selectedPhoto = '';
+    let currentUser = localStorage.getItem(sessionKey) || '';
+
+    if (!localStorage.getItem(resetKey)) {
+      localStorage.removeItem(storageKey);
+      localStorage.setItem(resetKey, '1');
+    }
+
+    function getItems() {
+      return JSON.parse(localStorage.getItem(storageKey) || '[]');
+    }
+
+    function saveItems(items) {
+      localStorage.setItem(storageKey, JSON.stringify(items));
+    }
+
+    function normalizeName(name) {
+      return name.trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    function itemOwnerKey(item) {
+      return item.ownerKey || normalizeName(item.creator || '');
+    }
+
+    function updateSessionUI() {
+      const isLoggedIn = Boolean(currentUser);
+      sessionInfo.textContent = isLoggedIn ? `Sesión: ${currentUser}` : 'Sin sesión';
+      logoutButton.classList.toggle('hidden', !isLoggedIn);
+      loginPanel.classList.toggle('hidden', isLoggedIn || panels.publish.classList.contains('hidden'));
+      panels.publish.classList.toggle('hidden', !isLoggedIn || activeView !== 'publish');
+    }
+
+    function getCheckedValue(name) {
+      return document.querySelector(`input[name="${name}"]:checked`)?.value || '';
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function setRequiredForClothing(isRequired) {
+      document.querySelector('#size').required = isRequired;
+      document.querySelectorAll('input[name="drawing"], input[name="pockets"]').forEach((input) => {
+        input.required = isRequired;
+      });
+    }
+
+    function itemTags(item) {
+      const tags = [item.category === 'ropa' ? 'Ropa' : 'Otros'];
+
+      if (item.category === 'ropa') {
+        tags.push(`Talla: ${item.size}`);
+        tags.push(`Dibujo: ${item.drawing}`);
+        tags.push(`Bolsillos: ${item.pockets}`);
+      }
+
+      tags.push(`Subido por: ${item.creator || 'Sin nombre'}`);
+      return tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join('');
+    }
+
+    function renderItems(container, items, emptyText) {
+      if (!items.length) {
+        container.innerHTML = `<p class="empty">${emptyText}</p>`;
+        return;
+      }
+
+      container.innerHTML = items.map((item) => `
+        <article class="item-card">
+          <div class="item-image">
+            <img src="${item.photo}" alt="Foto del objeto perdido">
+          </div>
+          <div class="item-body">
+            <h3>${item.category === 'ropa' ? 'Prenda encontrada' : 'Objeto encontrado'}</h3>
+            <p>${escapeHtml(item.description)}</p>
+            <div class="tags">${itemTags(item)}</div>
+            ${itemOwnerKey(item) === normalizeName(currentUser) ? `
+              <div class="card-actions">
+                <button class="button danger" type="button" data-delete-id="${item.id}">Borrar</button>
+              </div>
+            ` : ''}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderSearchResults(items = getItems(), emptyText = 'Todavía no hay objetos subidos.') {
+      renderItems(searchResults, items, emptyText);
+    }
+
+    let activeView = 'search';
+
+    function showPanel(view) {
+      activeView = view;
+      panels.search.classList.toggle('hidden', view !== 'search');
+      panels.publish.classList.toggle('hidden', view !== 'publish' || !currentUser);
+      loginPanel.classList.toggle('hidden', view !== 'publish' || Boolean(currentUser));
+
+      if (view === 'search') {
+        renderSearchResults();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetClothingFields() {
+      document.querySelector('#size').value = '';
+      document.querySelectorAll('input[name="drawing"], input[name="pockets"]').forEach((input) => {
+        input.checked = false;
+      });
+    }
+
+    function updateClothingVisibility() {
+      const isClothing = getCheckedValue('category') === 'ropa';
+      clothingQuestions.classList.toggle('visible', isClothing);
+      setRequiredForClothing(isClothing);
+
+      if (!isClothing) {
+        resetClothingFields();
+      }
+    }
+
+    function updateSearchClothingVisibility() {
+      const isClothing = getCheckedValue('searchCategory') === 'ropa';
+      searchClothingQuestions.classList.toggle('visible', isClothing);
+
+      if (!isClothing) {
+        document.querySelector('#searchSize').value = '';
+        document.querySelectorAll('input[name="searchDrawing"], input[name="searchPockets"]').forEach((input) => {
+          input.checked = false;
+        });
+      }
+
+      runSearch();
+    }
+
+    function runSearch() {
+      const category = getCheckedValue('searchCategory');
+      const size = document.querySelector('#searchSize').value;
+      const drawing = getCheckedValue('searchDrawing');
+      const pockets = getCheckedValue('searchPockets');
+
+      const matches = getItems().filter((item) => {
+        if (!category) {
+          return true;
+        }
+
+        if (item.category !== category) {
+          return false;
+        }
+
+        if (category !== 'ropa') {
+          return true;
+        }
+
+        return (!size || item.size === size) &&
+          (!drawing || item.drawing === drawing) &&
+          (!pockets || item.pockets === pockets);
+      });
+
+      renderItems(searchResults, matches, 'No hay objetos que coincidan con esa búsqueda.');
+    }
+
+    photoInput.addEventListener('change', () => {
+      const file = photoInput.files[0];
+
+      if (!file) {
+        selectedPhoto = '';
+        preview.textContent = 'La foto aparecerá aquí';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.addEventListener('load', () => {
+        selectedPhoto = reader.result;
+        preview.innerHTML = `<img src="${selectedPhoto}" alt="Vista previa de la foto">`;
+      });
+      reader.readAsDataURL(file);
+    });
+
+    document.querySelectorAll('input[name="category"]').forEach((input) => {
+      input.addEventListener('change', updateClothingVisibility);
+    });
+
+    document.querySelectorAll('input[name="searchCategory"]').forEach((input) => {
+      input.addEventListener('change', updateSearchClothingVisibility);
+    });
+
+    document.querySelectorAll('#searchSize, input[name="searchDrawing"], input[name="searchPockets"]').forEach((input) => {
+      input.addEventListener('change', runSearch);
+    });
+
+    document.querySelectorAll('[data-view]').forEach((button) => {
+      button.addEventListener('click', () => showPanel(button.dataset.view));
+    });
+
+    loginForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      currentUser = document.querySelector('#username').value.trim();
+
+      if (!currentUser) {
+        loginStatus.textContent = 'Escribe tu nombre para entrar.';
+        return;
+      }
+
+      localStorage.setItem(sessionKey, currentUser);
+      loginStatus.textContent = '';
+      updateSessionUI();
+      renderSearchResults();
+    });
+
+    logoutButton.addEventListener('click', () => {
+      currentUser = '';
+      localStorage.removeItem(sessionKey);
+      updateSessionUI();
+      renderSearchResults();
+    });
+
+    lostForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      if (!currentUser) {
+        formStatus.textContent = 'Primero inicia sesión con tu nombre.';
+        return;
+      }
+
+      const category = getCheckedValue('category');
+      const newItem = {
+        id: Date.now(),
+        creator: currentUser,
+        ownerKey: normalizeName(currentUser),
+        description: document.querySelector('#description').value.trim(),
+        category,
+        size: category === 'ropa' ? document.querySelector('#size').value : '',
+        drawing: category === 'ropa' ? getCheckedValue('drawing') : '',
+        pockets: category === 'ropa' ? getCheckedValue('pockets') : '',
+        photo: selectedPhoto
+      };
+
+      const items = [newItem, ...getItems()];
+      saveItems(items);
+      renderSearchResults();
+      lostForm.reset();
+      selectedPhoto = '';
+      preview.textContent = 'La foto aparecerá aquí';
+      clothingQuestions.classList.remove('visible');
+      setRequiredForClothing(false);
+      formStatus.textContent = 'Objeto subido correctamente.';
+      showPanel('search');
+    });
+
+    searchForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      runSearch();
+    });
+
+    clearSearchButton.addEventListener('click', () => {
+      searchForm.reset();
+      searchClothingQuestions.classList.remove('visible');
+      renderSearchResults();
+    });
+
+    function deleteItem(itemId) {
+      const items = getItems();
+      const item = items.find((savedItem) => String(savedItem.id) === String(itemId));
+
+      if (!item || itemOwnerKey(item) !== normalizeName(currentUser)) {
+        return;
+      }
+
+      saveItems(items.filter((savedItem) => String(savedItem.id) !== String(itemId)));
+      renderSearchResults();
+
+      if (!panels.search.classList.contains('hidden')) {
+        searchForm.requestSubmit();
+      }
+    }
+
+    [searchResults].forEach((container) => {
+      container.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-delete-id]');
+
+        if (button) {
+          deleteItem(button.dataset.deleteId);
+        }
+      });
+    });
+
+    setRequiredForClothing(false);
+    showPanel('search');
+    updateSessionUI();
+  </script>
+</body>
+</html>
